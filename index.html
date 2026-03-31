@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Challenge Arena</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="sound-control" onclick="toggleMute()">
+        <i id="mute-icon" class="fas fa-volume-up"></i>
+    </div>
+    <div id="app-container">
+        <main id="home-screen" class="screen active">
+            <div class="hero-section">
+                <h1 class="title">CHESS <span class="gold">CHALLENGE</span> ARENA</h1>
+                <p class="subtitle">Climb the ranks. Defeat the AI. Claim the Golden Trophy.</p>
+                <div id="home-trophy-display" class="trophy-badge hidden">
+                    <i class="fas fa-trophy"></i> GRAND CHAMPION
+                </div>
+            </div>
+            <nav class="main-menu">
+                <button class="btn-primary" onclick="navigateTo('level-screen')"><i class="fas fa-play"></i> Start Challenge</button>
+                <button class="btn-secondary" onclick="navigateTo('rewards-screen')"><i class="fas fa-award"></i> Rewards & Stats</button>
+                <button class="btn-secondary" onclick="navigateTo('rules-screen')"><i class="fas fa-book-open"></i> How to Play</button>
+                <button class="btn-ghost" onclick="confirmReset()"><i class="fas fa-sync"></i> Reset All Progress</button>
+            </nav>
+        </main>
+
+        <section id="level-screen" class="screen">
+            <header class="screen-header">
+                <button class="back-btn" onclick="navigateTo('home-screen')"><i class="fas fa-chevron-left"></i></button>
+                <h2>Select <span class="gold">Difficulty</span></h2>
+            </header>
+            <div id="level-grid" class="level-grid"></div>
+        </section>
+
+        <section id="game-screen" class="screen">
+            <div class="game-layout">
+                
+                <aside class="game-sidebar left-stats">
+                    <div class="stat-card">
+                        <label>Level</label>
+                        <span id="game-lvl-num">1</span>
+                    </div>
+                    <div class="stat-card">
+                        <label>Opponent</label>
+                        <span id="game-ai-name">Novice</span>
+                    </div>
+                </aside>
+
+                <div id="captured-by-black" class="captured-bin vertical-bin left-bin">
+                    <div class="bin-label">AI's CAPTURES</div>
+                    <div class="piece-strip vertical"></div>
+                    <div class="material-score"></div>
+                </div>
+
+                <div class="board-wrapper">
+                    <div class="game-status-bar">
+                        <span id="turn-indicator">Your Turn (White)</span>
+                    </div>
+                    <div id="chess-board" class="chess-board"></div>
+                </div>
+
+                <div id="captured-by-white" class="captured-bin vertical-bin right-bin">
+                    <div class="bin-label">YOUR CAPTURES</div>
+                    <div class="piece-strip vertical"></div>
+                    <div class="material-score"></div>
+                </div>
+
+                <aside class="game-sidebar right-stats">
+                    <div class="stat-card gold-border">
+                        <label>Reward Pool</label>
+                        <span id="game-potential-points">100</span>
+                    </div>
+                    <div class="stat-card">
+                        <label>Total Points</label>
+                        <span id="game-total-points">0</span>
+                    </div>
+                    
+                    <div class="history-card">
+                        <label>Move History</label>
+                        <div id="move-history" class="history-log"></div>
+                    </div>
+
+                    <div class="game-actions">
+                        <button class="btn-small" onclick="restartCurrentMatch()"><i class="fas fa-undo"></i> Reset</button>
+                        <button class="btn-small btn-danger" onclick="navigateTo('home-screen')">Quit</button>
+                    </div>
+                </aside>
+
+            </div>
+        </section>
+
+        <section id="rewards-screen" class="screen">
+            <header class="screen-header">
+                <button class="back-btn" onclick="navigateTo('home-screen')"><i class="fas fa-chevron-left"></i></button>
+                <h2>Arena <span class="gold">Stats</span></h2>
+            </header>
+            <div class="stats-container">
+                <div class="stat-row"><span>Unlocked Levels:</span> <strong id="stat-unlocked">1/5</strong></div>
+                <div class="stat-row"><span>Total Points:</span> <strong id="stat-points" class="gold">0</strong></div>
+                <div class="stat-row"><span>Victories:</span> <strong id="stat-wins">0</strong></div>
+                <div class="stat-row"><span>Defeats:</span> <strong id="stat-losses">0</strong></div>
+                <div id="big-trophy" class="final-trophy locked">
+                    <i class="fas fa-trophy"></i>
+                    <p>Grand Arena Trophy</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="rules-screen" class="screen">
+            <header class="screen-header">
+                <button class="back-btn" onclick="navigateTo('home-screen')"><i class="fas fa-chevron-left"></i></button>
+                <h2>Arena <span class="gold">Rules</span></h2>
+            </header>
+            <div class="rules-scroll">
+                <div class="rule-box">
+                    <h3><i class="fas fa-chart-line gold"></i> Progression</h3>
+                    <p>Win to unlock the next level. Lose to be demoted to the previous level.</p>
+                </div>
+                <div class="rule-box">
+                    <h3><i class="fas fa-minus-circle gold"></i> Penalty</h3>
+                    <p>Losing a match reduces your total Reward Points by 10%.</p>
+                </div>
+                <div class="rule-box">
+                    <h3><i class="fas fa-chess gold"></i> Chess Rules</h3>
+                    <p>Full FIDE rules: Castling, En Passant, and Pawn Promotion are supported.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <div id="color-overlay" class="overlay">
+        <div class="modal">
+            <h3>Choose Your Side</h3>
+            <div class="color-choices">
+                <button class="btn-secondary" onclick="finalizeGameStart('w')">
+                    <i class="fas fa-chess-pawn" style="color: white;"></i> Play as White
+                </button>
+                <button class="btn-secondary" onclick="finalizeGameStart('b')">
+                    <i class="fas fa-chess-pawn" style="color: #444;"></i> Play as Black
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-overlay" class="overlay">
+        <div class="modal">
+            <h2 id="modal-title">Checkmate</h2>
+            <p id="modal-desc">You won the match!</p>
+            <div id="modal-reward-box" class="reward-notif"></div>
+            <button class="btn-primary" onclick="closeModal()">Continue</button>
+        </div>
+    </div>
+
+    <div id="promotion-overlay" class="overlay">
+        <div class="modal">
+            <h3>Choose Promotion</h3>
+            <div class="promotion-choices">
+                <button onclick="selectPromotion('q')"><i class="fas fa-chess-queen"></i></button>
+                <button onclick="selectPromotion('r')"><i class="fas fa-chess-rook"></i></button>
+                <button onclick="selectPromotion('b')"><i class="fas fa-chess-bishop"></i></button>
+                <button onclick="selectPromotion('n')"><i class="fas fa-chess-knight"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
